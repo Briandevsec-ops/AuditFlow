@@ -16,6 +16,7 @@ Runbook — local demo (mock mode)
 6. In another shell: cd C:\Users\Lenovo\Desktop\Mic-F\frontend
 7. npm ci && npm run dev
 8. Open http://localhost:5173 and upload sample PDFs from `samples/`
+9. After processing, download a report for any document via: `GET http://localhost:4000/report/<id>?format=pdf` (or `csv` / `json`) and confirm audit log presence with `GET http://localhost:4000/audit-logs`
 
 Runbook — with Azure Form Recognizer
 - Set `AZURE_FORM_RECOGNIZER_ENDPOINT` and `AZURE_FORM_RECOGNIZER_API_KEY` in `api/.env` then restart the API.

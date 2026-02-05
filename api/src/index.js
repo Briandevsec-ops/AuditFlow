@@ -6,6 +6,8 @@ import dotenv from "dotenv";
 import { analyzeFile } from "./agents/documentAnalyzer.js";
 import { checkExtraction } from "./agents/complianceChecker.js";
 import { assessRisk } from "./agents/riskAssessor.js";
+import { processDocument } from "./agents/supervisor.js";
+import { generateCSV, generatePDFBuffer } from "../src/reportGenerator.js";
 
 dotenv.config();
 
@@ -30,28 +32,56 @@ app.post("/upload", upload.single("file"), async (req, res) => {
   const id = path.basename(filePath);
 
   try {
-    const extraction = await analyzeFile(filePath);
-    const compliance = await checkExtraction(extraction);
-    const risk = await assessRisk({ extraction, issues: compliance.issues });
+    const auditLog = await processDocument(filePath, id);
+    return res.json({ id: auditLog.id, extraction: auditLog.extraction, compliance: auditLog.compliance, risk: auditLog.risk });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: String(err) });
+  }
+});
 
-    // simple audit log for demo / governance
-    const auditLog = {
-      id,
-      timestamp: new Date().toISOString(),
-      extraction_summary: {
-        vendor: extraction?.vendor ?? null,
-        invoiceId: extraction?.invoiceId ?? null,
-        amount: extraction?.amount ?? null
-      },
-      compliance,
-      risk
-    };
-
+// List available audit logs (summary)
+app.get("/audit-logs", (_req, res) => {
+  try {
     const logDir = path.join(__dirname, "../audit_logs");
-    if (!fs.existsSync(logDir)) fs.mkdirSync(logDir, { recursive: true });
-    fs.writeFileSync(path.join(logDir, `${id}.json`), JSON.stringify(auditLog, null, 2));
+    if (!fs.existsSync(logDir)) return res.json([]);
+    const files = fs.readdirSync(logDir).filter(f => f.endsWith('.json'));
+    const summaries = files.map(f => {
+      const j = JSON.parse(fs.readFileSync(path.join(logDir, f)));
+      return { id: j.id, timestamp: j.timestamp, vendor: j.extraction_summary.vendor, amount: j.extraction_summary.amount, risk: j.risk };
+    });
+    return res.json(summaries);
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: String(err) });
+  }
+});
 
-    return res.json({ id, extraction, compliance, risk });
+// Download a report (json, csv, pdf)
+app.get("/report/:id", async (req, res) => {
+  const id = req.params.id;
+  const fmt = (req.query.format || 'json').toString().toLowerCase();
+  try {
+    const logDir = path.join(__dirname, "../audit_logs");
+    const p = path.join(logDir, `${id}.json`);
+    if (!fs.existsSync(p)) return res.status(404).json({ error: 'not found' });
+    const auditLog = JSON.parse(fs.readFileSync(p));
+
+    if (fmt === 'csv') {
+      const csv = generateCSV(auditLog);
+      res.setHeader('Content-Type', 'text/csv');
+      res.setHeader('Content-Disposition', `attachment; filename="${id}.csv"`);
+      return res.send(csv);
+    }
+
+    if (fmt === 'pdf') {
+      const buf = await generatePDFBuffer(auditLog);
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="${id}.pdf"`);
+      return res.send(buf);
+    }
+
+    return res.json(auditLog);
   } catch (err) {
     console.error(err);
     return res.status(500).json({ error: String(err) });

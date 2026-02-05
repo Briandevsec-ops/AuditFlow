@@ -19,6 +19,8 @@ What I scaffolded
 - `api/` — Node Express backend + Document Analyzer (Azure Form Recognizer integration + mock fallback)
 - `frontend/` — React + Vite minimal UI for uploads & review
 - `infra/` — Bicep skeleton for Azure resources
+
+Exports: download a per-document report (JSON/CSV/PDF) at `GET /report/:id?format=pdf|csv|json` and list available logs via `GET /audit-logs`. (CSV/PDF generated locally for demo.)
 - `foundry/` — Foundry project stub (prompt flows + model pointers)
 - CI stub: `/.github/workflows/ci.yml`
 

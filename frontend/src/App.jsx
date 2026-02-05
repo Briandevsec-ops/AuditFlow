@@ -40,6 +40,11 @@ export default function App() {
           <pre style={{ background: "#0f1724", color: "#dbeafe", padding: 12 }}>
             {JSON.stringify(result.extraction, null, 2)}
           </pre>
+          <div style={{ marginTop: 12, display: 'flex', gap: 8 }}>
+            <a href={`/report/${result.id}?format=pdf`} target="_blank" rel="noreferrer"><button>Download PDF</button></a>
+            <a href={`/report/${result.id}?format=csv`} target="_blank" rel="noreferrer"><button>Download CSV</button></a>
+            <a href={`/report/${result.id}?format=json`} target="_blank" rel="noreferrer"><button>Download JSON</button></a>
+          </div>
           <p style={{ color: "#6b7280" }}>
             <small>Notice: mock extraction used when AZURE keys are not configured.</small>
           </p>
