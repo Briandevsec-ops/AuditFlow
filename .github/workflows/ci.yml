@@ -18,6 +18,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
+      - name: Run repository health checks
+        run: |
+          node tests/run_all.js
       - name: Install & build API
         working-directory: ./api
         run: |
