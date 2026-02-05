@@ -1,0 +1,41 @@
+# Foundry project stub for AuditFlow (hackathon MVP)
+# Import this into Microsoft Foundry / Azure AI Studio as a starter
+project:
+  name: AuditFlow-MVP
+  description: "AuditFlow — multi-agent audit automation (hackathon MVP)"
+  environment: production
+
+models:
+  - name: reasoning-model
+    provider: azure-openai
+    model: gpt-4o
+    usage: reasoning, summarization, analysis
+  - name: vision-model
+    provider: azure-openai
+    model: gpt-4o-mini-vision
+    usage: document vision / OCR augmentation
+  - name: embeddings
+    provider: azure-openai
+    model: text-embedding-3-small
+    usage: RAG / semantic search
+
+prompt_flows:
+  - path: ./prompt_flows/document_processing.json
+    purpose: document extraction orchestration
+  - path: ./prompt_flows/compliance_check.json
+    purpose: compliance reasoning and rule explanation
+
+ai_search:
+  - path: ./ai_search/index_schema.json
+    name: audit-policies-index
+    description: RAG index for audit regulations, historical findings, company policies
+
+pipelines:
+  - name: demo-pipeline
+    trigger: manual
+    steps:
+      - upload_documents
+      - document_processing
+      - compliance_check
+      - risk_assessment
+      - report_generation

@@ -1,0 +1,19 @@
+{
+  "name": "compliance_check",
+  "description": "Apply audit rules and produce explicable issues with evidence pointers.",
+  "model": "reasoning-model",
+  "steps": [
+    {
+      "id": "rule_engine",
+      "type": "model",
+      "prompt": "Given the extracted JSON and the following rules (invoice required, approval required, amounts must match), return a list of issues with: rule_id, ok (true/false), reason, evidence (quote or field path), confidence. Use short, factual language."
+    },
+    {
+      "id": "attach_evidence",
+      "type": "tool",
+      "tool": "ai_search",
+      "options": { "index": "audit-policies-index", "top": 3 },
+      "purpose": "Attach relevant policy excerpts to issues (RAG)"
+    }
+  ]
+}

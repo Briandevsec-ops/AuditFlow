@@ -1,0 +1,24 @@
+{
+  "name": "document_processing",
+  "description": "Extract structured data from uploaded documents and produce normalized JSON for downstream agents.",
+  "model": "vision-model",
+  "steps": [
+    {
+      "id": "classify",
+      "type": "model",
+      "prompt": "Classify the document into one of: invoice, PO, timesheet, contract, receipt, unknown. Return JSON {\\"type\\": <type>, \\\"confidence\\": <0-1>}"
+    },
+    {
+      "id": "extract",
+      "type": "tool",
+      "tool": "azure_form_recognizer",
+      "options": { "model": "prebuilt-invoice" },
+      "on_success": "normalize" 
+    },
+    {
+      "id": "normalize",
+      "type": "model",
+      "prompt": "Normalize extracted fields into the schema: vendor, invoiceId, amount, date, lineItems[], approved_by (optional). Return strict JSON schema. If data missing, indicate missing fields."
+    }
+  ]
+}

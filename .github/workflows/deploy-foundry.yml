@@ -1,0 +1,45 @@
+name: Deploy → Foundry
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Install Foundry CLI
+        run: npm install -g @microsoft/foundry-cli@latest
+
+      - name: Authenticate to Foundry
+        env:
+          FOUNDRY_API_KEY: ${{ secrets.FOUNDRY_API_KEY }}
+        run: |
+          echo "Logging into Foundry"
+          foundry login --api-key "$FOUNDRY_API_KEY"
+
+      - name: Deploy project to Foundry
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+        run: |
+          foundry deploy --project ./foundry --env production --yes
+
+      - name: Post-deploy notice
+        run: echo "Foundry deployment finished (check Foundry console)"

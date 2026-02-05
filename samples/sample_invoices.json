@@ -1,0 +1,23 @@
+[
+  {
+    "vendor": "Contoso Supplies",
+    "invoiceId": "INV-2026-001",
+    "amount": 1240.5,
+    "date": "2026-01-12",
+    "lineItems": [{ "desc": "Office chairs", "qty": 10, "unit": 124.05 }]
+  },
+  {
+    "vendor": "Fabrikam Ltd.",
+    "invoiceId": "FBR-9987",
+    "amount": 4500.0,
+    "date": "2025-12-29",
+    "lineItems": [{ "desc": "Contractor services", "qty": 1, "unit": 4500 }]
+  },
+  {
+    "vendor": "Northwind Traders",
+    "invoiceId": "NW-4433",
+    "amount": 299.99,
+    "date": "2026-02-01",
+    "lineItems": [{ "desc": "Software subscription", "qty": 1, "unit": 299.99 }]
+  }
+]

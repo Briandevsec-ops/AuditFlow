@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+api/uploads/
+frontend/node_modules/
+.vscode/
+.DS_Store

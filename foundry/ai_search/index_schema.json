@@ -1,0 +1,15 @@
+{
+  "name": "audit-policies-index",
+  "fields": [
+    { "name": "id", "type": "String", "key": true },
+    { "name": "policy_text", "type": "String", "searchable": true },
+    { "name": "regulation_id", "type": "String" },
+    { "name": "section", "type": "String" },
+    { "name": "effective_date", "type": "DateTime", "filterable": true },
+    { "name": "embedding_vector", "type": "Collection(Double)", "dimensions": 1536 }
+  ],
+  "vectorSettings": {
+    "model": "embeddings",
+    "dimensions": 1536
+  }
+}
