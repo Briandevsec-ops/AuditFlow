@@ -23,6 +23,11 @@ jobs:
         run: |
           npm ci
           npm run lint || true
+      - name: Run API smoke tests
+        working-directory: ./api
+        run: |
+          npm ci
+          npm test
       - name: Install & build frontend
         working-directory: ./frontend
         run: |
@@ -34,4 +39,4 @@ jobs:
           name: build-artifacts
           path: |
             frontend/dist
-            api
+            api"

@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "nodemon --watch src --exec node src/index.js",
+    "test": "node test/smoke.js",
     "lint": "echo 'add linter'"
   },
   "dependencies": {
@@ -16,6 +17,7 @@
     "pdfkit": "^0.13.0"
   },
   "devDependencies": {
-    "nodemon": "^2.0.22"
+    "nodemon": "^2.0.22",
+    "supertest": "^6.3.3"
   }
 }
